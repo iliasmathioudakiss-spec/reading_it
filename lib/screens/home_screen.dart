@@ -90,18 +90,47 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  if (_lastWinner != null) ...[
-                    PickerStage(
-                      key: ValueKey(_pickSequence),
-                      mode: provider.pickerMode,
-                      winner: _lastWinner!,
-                      candidateBooks: _lastCandidates,
-                      hapticsEnabled: provider.hapticsEnabled,
-                      soundEnabled: provider.soundEnabled,
-                      animationSpeed: provider.animationSpeed,
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeInOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 280),
+                      reverseDuration: const Duration(milliseconds: 220),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.96, end: 1).animate(
+                            animation,
+                          ),
+                          child: child,
+                        ),
+                      ),
+                      child: _lastWinner == null
+                          ? const SizedBox(
+                              key: ValueKey('no-picker-result'),
+                              width: 1,
+                              height: 1,
+                            )
+                          : Column(
+                              key: ValueKey(_pickSequence),
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                PickerStage(
+                                  mode: provider.pickerMode,
+                                  winner: _lastWinner!,
+                                  candidateBooks: _lastCandidates,
+                                  hapticsEnabled: provider.hapticsEnabled,
+                                  soundEnabled: provider.soundEnabled,
+                                  animationSpeed: provider.animationSpeed,
+                                ),
+                                const SizedBox(height: 28),
+                              ],
+                            ),
                     ),
-                    const SizedBox(height: 28),
-                  ],
+                  ),
                   FilledButton(
                     onPressed: isButtonEnabled
                         ? () => _onFindOut(provider)
