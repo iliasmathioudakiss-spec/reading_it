@@ -155,3 +155,13 @@ lib/
 - **Primary (`#61162B`):** Βαθύ μπορντό για το κεντρικό κουμπί `"Find out"`, τους τίτλους και το AppBar.
 - **Secondary / Navigation Selected (`#C85A32`):** Ζεστό τερακότα για το ενεργό tab στο `NavigationBar` (με indicator `#EFE0D4` και background `#F4ECE0`).
 - **Chips & Cards:** Απαλό περίγραμμα (`#D4B59E`) και ζεστό χρυσό/μπεζ (`#F2D8B3`) για επιλεγμένα φίλτρα.
+
+---
+
+## Βήμα 8: Book Flip Animation (Αντικατάσταση Shuffle Picker)
+
+Αντικαταστήσαμε το παλιό `ShufflePickerStage` με το νέο, αποκλειστικό animation **`BookFlipPickerStage`** (`lib/widgets/pickers/book_flip_picker_stage.dart`):
+- **Μινιμαλιστικό βιβλίο:** Εξώφυλλο στο primary μπορντό (`#61162B`) με ράχη και σελίδες στο κρεμ (`#FAF4E8`).
+- **3D Ξεφύλλισμα με επιβράδυνση:** Χρησιμοποιεί `AnimationController` (2.8s) και `Curves.easeOutCubic`, ώστε οι σελίδες να γυρίζουν γρήγορα στην αρχή (με `Matrix4.rotationY`) και να επιβραδύνουν σταδιακά μέχρι να σταματήσουν στη σελίδα του νικητή.
+- **Haptics:** Διακριτικό `selectionClick()` σε κάθε γύρισμα σελίδας και `mediumImpact()` στην τελική αποκάλυψη.
+- **Απλοποίηση Ρυθμίσεων:** Αφαιρέθηκε η επιλογή Picker Mode από το `SettingsScreen`, αφού το `Book Flip` είναι πλέον ο μοναδικός τρόπος επιλογής.

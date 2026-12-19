@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/picker_mode.dart';
 import '../state/book_provider.dart';
 
 /// Οθόνη Ρυθμίσεων (Settings Screen).
@@ -53,18 +52,6 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: [
-          const _SectionHeader('Picker Mode'),
-          for (final mode in PickerMode.values)
-            RadioListTile<PickerMode>(
-              title: Text(mode.label),
-              subtitle: Text(mode.description),
-              value: mode,
-              groupValue: provider.pickerMode,
-              onChanged: (value) {
-                if (value != null) provider.setPickerMode(value);
-              },
-            ),
-          const Divider(),
           const _SectionHeader('Feedback'),
           SwitchListTile(
             title: const Text('Haptics & Sound'),

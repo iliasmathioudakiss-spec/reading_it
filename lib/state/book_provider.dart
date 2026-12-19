@@ -24,7 +24,7 @@ class BookProvider extends ChangeNotifier {
 
   List<Book> _books = [];
   final Set<BookTag> _selectedFilterTags = {};
-  PickerMode _pickerMode = PickerMode.shuffle;
+  PickerMode _pickerMode = PickerMode.bookFlip;
   bool _hapticsEnabled = true;
   bool _isLoading = false;
 
