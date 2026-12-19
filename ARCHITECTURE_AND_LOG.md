@@ -102,3 +102,20 @@ lib/
 
 ### Επόμενο Βήμα
 - **Βήμα 5:** Υλοποίηση του Strategy Pattern για το animation επιλογής (`PickerStage` & `ShufflePickerStage`) στον φάκελο `lib/widgets/pickers/`.
+
+---
+
+## Βήμα 5: Picker Animations (Strategy Pattern)
+
+Δημιουργήσαμε το αρθρωτό σύστημα animations στον φάκελο `lib/widgets/pickers/`:
+
+1. **`lib/widgets/pickers/picker_stage.dart` (`PickerStage`):**
+   - Λειτουργεί ως κοινή είσοδος (dispatcher) για όλα τα `PickerMode`.
+   - Δέχεται το `mode`, τον `winner` (που έχει ήδη επιλεγεί από το `BookPickerService`), τα `candidateBooks` και το `hapticsEnabled`.
+   - Η `HomeScreen` δεν γνωρίζει λεπτομέρειες για το animation — απλώς εμφανίζει το `PickerStage`.
+
+2. **`lib/widgets/pickers/shuffle_picker_stage.dart` (`ShufflePickerStage`):**
+   - Το απλό v1 animation: εναλλάσσει γρήγορα τίτλους από τα υποψήφια βιβλία για ~1.2 δευτερόλεπτα και αποκαλύπτει τον νικητή με `AnimatedScale`, δείχνοντας τίτλο, συγγραφέα και tags (με προαιρετικό `HapticFeedback`).
+
+### Επόμενο Βήμα
+- **Βήμα 6:** Υλοποίηση των οθονών (`MainShell`, `HomeScreen`, `CollectionScreen`, `SettingsScreen`, `AddBookDialog`, `TagFilterBar`) και σύνδεση στο `main.dart` ώστε να τρέξει η εφαρμογή.
