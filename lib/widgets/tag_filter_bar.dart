@@ -5,7 +5,7 @@ import '../models/book_tag.dart';
 /// Διακριτική οριζόντια μπάρα φίλτρων για την Κύρια Οθόνη.
 ///
 /// Επιτρέπει στον χρήστη να περιορίσει προαιρετικά την επιλογή
-/// σε συγκεκριμένες κατηγορίες/vibes.
+/// σε συγκεκριμένα είδη και κατηγορίες.
 class TagFilterBar extends StatelessWidget {
   const TagFilterBar({
     super.key,

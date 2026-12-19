@@ -1,26 +1,26 @@
-/// Προκαθορισμένες κατηγορίες και vibes βιβλίων.
+/// Προκαθορισμένα είδη και κατηγορίες βιβλίων.
 ///
 /// Χρησιμοποιούμε enum αντί για ελεύθερο κείμενο ώστε να αποφεύγονται
 /// διπλότυπα, ορθογραφικά λάθη και ασυνέπειες (π.χ. "fantasy" vs "φαντασία").
 enum BookTag {
   fantasy('Fantasy'),
   sciFi('Sci-Fi'),
+  adventure('Adventure'),
+  crime('Crime'),
   mystery('Mystery'),
   thriller('Thriller'),
   romance('Romance'),
-  cozy('Cozy'),
   nonFiction('Non-Fiction'),
   biography('Biography'),
   history('History'),
+  historicalFiction('Historical Fiction'),
+  literaryFiction('Literary Fiction'),
   selfHelp('Self-Help'),
   classics('Classics'),
   horror('Horror'),
   poetry('Poetry'),
   philosophy('Philosophy'),
-  shortStories('Short Stories'),
-  dark('Dark'),
-  uplifting('Uplifting'),
-  pageTurner('Page Turner');
+  shortStories('Short Stories');
 
   const BookTag(this.label);
 

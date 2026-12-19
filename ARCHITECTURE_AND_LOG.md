@@ -18,7 +18,7 @@ lib/
 ├── main.dart                  # Σημείο εισόδου (entry point), ρύθμιση Providers & Theme
 ├── models/                    # Μοντέλα δεδομένων & Enums
 │   ├── book.dart              # Κλάση Book (id, title, author, tags, isPickedOrRead, κ.λπ.)
-│   ├── book_tag.dart          # Προκαθορισμένα tags/κατηγορίες/vibes (enum)
+│   ├── book_tag.dart          # Προκαθορισμένα είδη/κατηγορίες βιβλίων (enum)
 │   └── picker_mode.dart       # Τύπος animation (προς το παρόν Book Flip)
 ├── repositories/              # Αφαίρεση αποθήκευσης δεδομένων (Data Persistence)
 │   ├── book_repository.dart   # Abstract interface (συμβόλαιο) για CRUD & reset
@@ -49,7 +49,7 @@ lib/
 Δημιουργήσαμε τα βασικά μοντέλα στον φάκελο `lib/models/`:
 
 1. **`lib/models/book_tag.dart` (`BookTag` enum):**
-   - Ορίζει μια κλειδωμένη λίστα από κατηγορίες και vibes (π.χ. `fantasy`, `sciFi`, `cozy`, `pageTurner`, κ.λπ.) ώστε να μην υπάρχει ελεύθερο κείμενο και να αποφεύγονται διπλότυπα/ορθογραφικά.
+   - Ορίζει σταθερή λίστα ειδών και κατηγοριών όπως Fantasy, Sci-Fi, Adventure, Crime, Mystery, Romance, Non-Fiction και Historical Fiction. Τα tags διάθεσης αφαιρέθηκαν από την τρέχουσα έκδοση.
    - Κάθε τιμή έχει ένα `label` για εμφάνιση στο UI.
    - Περιλαμβάνει `toJson()` και ασφαλές `fromJson(String)` (επιστρέφει `null` αν κάποιο tag δεν αναγνωρίζεται, ώστε να μην κρασάρει η εφαρμογή σε μελλοντικές αλλαγές).
 
