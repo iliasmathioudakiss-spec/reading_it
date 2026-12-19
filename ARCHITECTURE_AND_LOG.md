@@ -119,3 +119,29 @@ lib/
 
 ### Επόμενο Βήμα
 - **Βήμα 6:** Υλοποίηση των οθονών (`MainShell`, `HomeScreen`, `CollectionScreen`, `SettingsScreen`, `AddBookDialog`, `TagFilterBar`) και σύνδεση στο `main.dart` ώστε να τρέξει η εφαρμογή.
+
+---
+
+## Βήμα 6: Οθόνες, UI Widgets & `main.dart` (v1 MVP)
+
+Ολοκληρώσαμε το UI layer και συνδέσαμε όλη την εφαρμογή:
+
+1. **`lib/widgets/tag_filter_bar.dart` (`TagFilterBar`):**
+   - Οριζόντια μπάρα με `FilterChip`s για προαιρετικό φιλτράρισμα στην Home Screen (και κουμπί `Clear`).
+
+2. **`lib/widgets/add_book_dialog.dart` (`AddBookDialog`):**
+   - Φόρμα προσθήκης/επεξεργασίας βιβλίου με υποχρεωτικό Τίτλο, προαιρετικό Συγγραφέα και επιλογή `BookTag`s.
+
+3. **`lib/screens/home_screen.dart` (`HomeScreen`):**
+   - Κεντραρισμένο μήνυμα `"What are we reading today?"`.
+   - Δυναμικό κουμπί: `"I am empty"` (disabled), `"All read"` (disabled), `"Find out"` (ενεργό).
+   - Εμφάνιση του `PickerStage` με το αποτέλεσμα της επιλογής.
+
+4. **`lib/screens/collection_screen.dart` (`CollectionScreen`):**
+   - Λίστα όλων των βιβλίων, άμεσο toggle για `isPickedOrRead`, επεξεργασία/διαγραφή και FAB για προσθήκη.
+
+5. **`lib/screens/settings_screen.dart` (`SettingsScreen`):**
+   - Επιλογή `PickerMode`, toggle για `Haptics & Sound` και κουμπί `Reset all books` με επιβεβαίωση.
+
+6. **`lib/screens/main_shell.dart` & `lib/main.dart`:**
+   - `AppBar` με κουμπί Settings, `NavigationBar` (Home / Collection) και `ChangeNotifierProvider` για το `BookProvider`.
