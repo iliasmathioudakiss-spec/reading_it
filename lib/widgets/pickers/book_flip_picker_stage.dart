@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 
 import '../../models/book.dart';
 
-/// Μινιμαλιστικό animation ξεφυλλίσματος βιβλίου:
-/// Οι σελίδες γυρίζουν γρήγορα στην αρχή και επιβραδύνουν σταδιακά
-/// (μέσω [Curves.easeOutCubic]), δείχνοντας υποψήφια βιβλία, μέχρι
-/// να σταματήσουν στη σελίδα του τελικού νικητή.
+/// Μινιμαλιστικό 3D ανοιχτό βιβλίο (V-shape, σαν να το κρατάς στα χέρια σου):
+/// Οι σελίδες ξεφυλλίζονται από δεξιά προς αριστερά πάνω από τη ράχη,
+/// γρήγορα στην αρχή και επιβραδύνοντας σταδιακά ([Curves.easeOutCubic]),
+/// μέχρι να σταματήσουν στη σελίδα του νικητή.
 class BookFlipPickerStage extends StatefulWidget {
   const BookFlipPickerStage({
     super.key,
@@ -68,8 +68,6 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
     _controller.forward();
   }
 
-  /// Φτιάχνει τη λίστα σελίδων που θα ξεφυλλιστούν,
-  /// με τελευταία σελίδα πάντα τον [widget.winner].
   List<Book> _buildPageSequence() {
     if (widget.candidateBooks.length <= 1) {
       return [widget.winner];
@@ -131,78 +129,79 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
             flipCount == 0 ? widget.winner : _pages[currentIndex + 1];
 
         return SizedBox(
-          width: 280,
-          height: 220,
+          width: 310,
+          height: 230,
           child: Stack(
-            alignment: Alignment.center,
+            alignment: Alignment.bottomCenter,
             children: [
-              // Εξώφυλλο βιβλίου (μπορντό)
-              Container(
-                width: 276,
-                height: 212,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.22),
-                      blurRadius: 18,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+              // Ανοιχτό V-shape βιβλίο (βάση, εξώφυλλο, στοίβες σελίδων)
+              CustomPaint(
+                size: const Size(310, 230),
+                painter: _OpenBookPainter(
+                  coverColor: theme.colorScheme.primary,
+                  pageColor: theme.colorScheme.surface,
+                  edgeColor: theme.colorScheme.outline,
                 ),
               ),
-              // Ράχη βιβλίου αριστερά
+              // Αριστερή στατική σελίδα (διακοσμητική / προηγούμενη)
               Positioned(
-                left: 6,
-                top: 8,
-                bottom: 8,
-                child: Container(
-                  width: 10,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.18),
-                    borderRadius: const BorderRadius.horizontal(
-                      left: Radius.circular(8),
-                    ),
+                left: 24,
+                bottom: 34,
+                child: Transform(
+                  alignment: Alignment.bottomRight,
+                  transform: Matrix4.identity()
+                    ..setEntry(3, 2, 0.0015)
+                    ..rotateY(0.32)
+                    ..rotateZ(-0.08),
+                  child: _MiniPageSurface(
+                    width: 122,
+                    height: 162,
+                    color: const Color(0xFFF4ECE0),
+                    borderColor: theme.colorScheme.outline,
                   ),
                 ),
               ),
-              // Κάτω σελίδα (η επόμενη σελίδα / ο τελικός νικητής)
+              // Δεξιά στατική σελίδα (δείχνει το επόμενο βιβλίο / νικητή)
               Positioned(
-                left: 16,
-                right: 10,
-                top: 10,
-                bottom: 10,
-                child: _BookPageCard(
-                  book: _isRevealed ? widget.winner : nextBook,
-                  isRevealed: _isRevealed || flipCount == 0,
+                right: 24,
+                bottom: 34,
+                child: Transform(
+                  alignment: Alignment.bottomLeft,
+                  transform: Matrix4.identity()
+                    ..setEntry(3, 2, 0.0015)
+                    ..rotateY(-0.32)
+                    ..rotateZ(0.08),
+                  child: _BookPageContent(
+                    width: 122,
+                    height: 162,
+                    book: _isRevealed ? widget.winner : nextBook,
+                    isRevealed: _isRevealed || flipCount == 0,
+                  ),
                 ),
               ),
-              // Ενεργή σελίδα που γυρίζει (3D rotationY από 0 σε -pi)
+              // Κινούμενη σελίδα που ξεφυλλίζει από δεξιά προς αριστερά
               if (!_isRevealed && flipCount > 0)
                 Positioned(
-                  left: 16,
-                  right: 10,
-                  top: 10,
-                  bottom: 10,
+                  right: 24,
+                  bottom: 34,
                   child: Transform(
-                    alignment: Alignment.centerLeft,
+                    alignment: Alignment.bottomLeft,
                     transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.0014)
-                      ..rotateY(-pi * localProgress),
+                      ..setEntry(3, 2, 0.0015)
+                      ..rotateY(-0.32 - (pi - 0.64) * localProgress)
+                      ..rotateZ(0.08 - 0.16 * localProgress),
                     child: localProgress < 0.5
-                        ? _BookPageCard(
+                        ? _BookPageContent(
+                            width: 122,
+                            height: 162,
                             book: currentBook,
                             isRevealed: false,
                           )
-                        : Container(
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFE6D8),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: theme.colorScheme.outline,
-                              ),
-                            ),
+                        : _MiniPageSurface(
+                            width: 122,
+                            height: 162,
+                            color: const Color(0xFFEFE6D8),
+                            borderColor: theme.colorScheme.outline,
                           ),
                   ),
                 ),
@@ -214,12 +213,108 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
   }
 }
 
-class _BookPageCard extends StatelessWidget {
-  const _BookPageCard({
+class _OpenBookPainter extends CustomPainter {
+  const _OpenBookPainter({
+    required this.coverColor,
+    required this.pageColor,
+    required this.edgeColor,
+  });
+
+  final Color coverColor;
+  final Color pageColor;
+  final Color edgeColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centerX = size.width / 2;
+    final baseY = size.height - 14;
+
+    final coverPaint = Paint()
+      ..color = coverColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Εξωτερικό V-εξώφυλλο (αριστερά & δεξιά)
+    final coverPath = Path()
+      ..moveTo(12, baseY - 68)
+      ..quadraticBezierTo(centerX - 40, baseY - 40, centerX - 10, baseY)
+      ..lineTo(centerX + 10, baseY)
+      ..quadraticBezierTo(centerX + 40, baseY - 40, size.width - 12, baseY - 68);
+    canvas.drawPath(coverPath, coverPaint);
+
+    // Λεπτές γραμμές σελίδων που ανοίγουν σαν βεντάλια
+    final pageLinePaint = Paint()
+      ..color = edgeColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+
+    for (final offset in [10.0, 20.0]) {
+      final leftFan = Path()
+        ..moveTo(18 + offset * 0.4, baseY - 76 - offset * 0.5)
+        ..quadraticBezierTo(
+          centerX - 36,
+          baseY - 44 - offset * 0.3,
+          centerX - 4,
+          baseY - 12,
+        );
+      canvas.drawPath(leftFan, pageLinePaint);
+
+      final rightFan = Path()
+        ..moveTo(size.width - 18 - offset * 0.4, baseY - 76 - offset * 0.5)
+        ..quadraticBezierTo(
+          centerX + 36,
+          baseY - 44 - offset * 0.3,
+          centerX + 4,
+          baseY - 12,
+        );
+      canvas.drawPath(rightFan, pageLinePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _OpenBookPainter oldDelegate) => false;
+}
+
+class _MiniPageSurface extends StatelessWidget {
+  const _MiniPageSurface({
+    required this.width,
+    required this.height,
+    required this.color,
+    required this.borderColor,
+  });
+
+  final double width;
+  final double height;
+  final Color color;
+  final Color borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: borderColor, width: 1.2),
+      ),
+    );
+  }
+}
+
+class _BookPageContent extends StatelessWidget {
+  const _BookPageContent({
+    required this.width,
+    required this.height,
     required this.book,
     required this.isRevealed,
   });
 
+  final double width;
+  final double height;
   final Book book;
   final bool isRevealed;
 
@@ -228,32 +323,36 @@ class _BookPageCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      width: width,
+      height: height,
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: theme.colorScheme.outline),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: theme.colorScheme.outline, width: 1.2),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            isRevealed ? 'YOUR NEXT READ' : 'FLIPPING...',
+            isRevealed ? 'NEXT READ' : 'FLIPPING',
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.secondary,
-              letterSpacing: 1.2,
+              fontSize: 9,
+              letterSpacing: 1.0,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Text(
             book.title,
             textAlign: TextAlign.center,
-            maxLines: 2,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleLarge?.copyWith(
+            style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: theme.colorScheme.primary,
+              height: 1.15,
             ),
           ),
           if (isRevealed && book.author != null) ...[
@@ -263,30 +362,23 @@ class _BookPageCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 10,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],
           if (isRevealed && book.tags.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              alignment: WrapAlignment.center,
-              children: book.tags
-                  .take(3)
-                  .map(
-                    (tag) => Chip(
-                      label: Text(
-                        tag.label,
-                        style: theme.textTheme.labelSmall,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                    ),
-                  )
-                  .toList(),
+            const SizedBox(height: 6),
+            Text(
+              book.tags.take(2).map((t) => t.label).join(' · '),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 9,
+                color: theme.colorScheme.secondary,
+              ),
             ),
           ],
         ],
