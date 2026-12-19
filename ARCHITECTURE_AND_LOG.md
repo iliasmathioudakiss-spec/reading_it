@@ -82,3 +82,23 @@ lib/
 
 ### Επόμενο Βήμα (όταν συνεχίσουμε)
 - **Βήμα 4:** Δημιουργία του `PickerMode` enum και του `BookProvider` (`ChangeNotifier`) στο `lib/state/`, που θα συνδέει το UI με το `BookRepository` και το `BookPickerService`.
+
+---
+
+## Βήμα 4: State Management (`PickerMode` & `BookProvider`)
+
+Συνδέσαμε το Data/Service layer με το State Management:
+
+1. **`lib/models/picker_mode.dart` (`PickerMode` enum):**
+   - Ορίζει τους διαθέσιμους τρόπους αποκάλυψης του επιλεγμένου βιβλίου (Strategy Pattern).
+   - Στην v1 περιλαμβάνει το `shuffle` (`Shuffle Reveal`), με `label` και `description` για τις Ρυθμίσεις.
+
+2. **`lib/state/book_provider.dart` (`BookProvider`):**
+   - Κληρονομεί από `ChangeNotifier` και δέχεται `BookRepository` και `BookPickerService` (Dependency Injection).
+   - **Διαχείριση συλλογής:** `loadBooks()`, `addBook()`, `updateBook()`, `deleteBook()`, `toggleReadStatus()`, `resetAllReadStatus()`.
+   - **Φίλτρα:** `toggleFilterTag()`, `clearFilters()` και getter `eligibleBooks`.
+   - **Επιλογή βιβλίου (`pickNextBook()`):** Καλεί το `BookPickerService.pickRandomBook(...)`, μαρκάρει αυτόματα το επιλεγμένο βιβλίο ως `isPickedOrRead = true`, αποθηκεύει στο repository και επιστρέφει τον νικητή.
+   - **Ρυθμίσεις:** `pickerMode` (`setPickerMode`) και `hapticsEnabled` (`setHapticsEnabled`).
+
+### Επόμενο Βήμα
+- **Βήμα 5:** Υλοποίηση του Strategy Pattern για το animation επιλογής (`PickerStage` & `ShufflePickerStage`) στον φάκελο `lib/widgets/pickers/`.
