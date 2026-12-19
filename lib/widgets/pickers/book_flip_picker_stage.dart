@@ -94,21 +94,23 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
   /// Φτιάχνει την ακολουθία των βιβλίων που θα εμφανιστούν στις σελίδες
   /// καθώς γυρίζουν από δεξιά προς αριστερά.
   List<Book> _buildFlipSequence() {
-    // Keep the selected book hidden until the final spread when alternatives
-    // exist. Small pools cycle through candidates without adjacent duplicates;
-    // if there is only one book, its title fills the repeated pages.
+    final isSmallPool = widget.candidateBooks.length < _smallPoolThreshold;
     final pool = widget.candidateBooks
-        .where((book) => book.id != widget.winner.id)
+        .where((book) => isSmallPool || book.id != widget.winner.id)
         .toList()
       ..shuffle();
     if (pool.isEmpty) pool.add(widget.winner);
 
-    final isSmallPool = widget.candidateBooks.length < _smallPoolThreshold;
-    final targetCount = isSmallPool ? _smallPoolFlipCount : _targetFlipCount;
+    if (!isSmallPool) {
+      return pool.take(min(_targetFlipCount, pool.length)).toList();
+    }
+
+    // Small pools cycle through all candidates, including the winner, so the
+    // same two or three titles keep appearing instead of one alternate title.
     final random = Random();
     final sequence = <Book>[];
 
-    while (sequence.length < targetCount) {
+    while (sequence.length < _smallPoolFlipCount) {
       final previousId = sequence.isEmpty ? null : sequence.last.id;
       final nextPool = pool.where((book) => book.id != previousId).toList();
       final choices = nextPool.isEmpty ? pool : nextPool;

@@ -52,7 +52,9 @@ class BookProvider extends ChangeNotifier {
   double get animationSpeed => _animationSpeed;
 
   int countBooksWithTag(BookTag tag) =>
-      _books.where((book) => book.tags.contains(tag)).length;
+      _books
+          .where((book) => !book.isPickedOrRead && book.tags.contains(tag))
+          .length;
 
   bool get isLoading => _isLoading;
 
