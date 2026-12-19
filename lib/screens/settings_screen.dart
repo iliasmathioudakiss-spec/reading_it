@@ -5,8 +5,7 @@ import '../state/book_provider.dart';
 
 /// Οθόνη Ρυθμίσεων (Settings Screen).
 ///
-/// Περιλαμβάνει επιλογή Picker Mode, toggle για ήχο/δόνηση (Haptics)
-/// και κουμπί Reset για επαναφορά όλων των βιβλίων σε αδιάβαστα/διαθέσιμα.
+/// Περιλαμβάνει έλεγχο ταχύτητας animation και επαναφοράς της συλλογής.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -52,20 +51,6 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: [
-          const _SectionHeader('Feedback'),
-          SwitchListTile(
-            title: const Text('Haptics'),
-            subtitle: const Text('Vibrate as pages turn'),
-            value: provider.hapticsEnabled,
-            onChanged: provider.setHapticsEnabled,
-          ),
-          SwitchListTile(
-            title: const Text('Page sound'),
-            subtitle: const Text('Play a click as each page turns'),
-            value: provider.soundEnabled,
-            onChanged: provider.setSoundEnabled,
-          ),
-          const Divider(),
           const _SectionHeader('Animation'),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),

@@ -25,8 +25,6 @@ class BookProvider extends ChangeNotifier {
   List<Book> _books = [];
   final Set<BookTag> _selectedFilterTags = {};
   PickerMode _pickerMode = PickerMode.bookFlip;
-  bool _hapticsEnabled = true;
-  bool _soundEnabled = true;
   double _animationSpeed = 1.0;
   String? _lastPickedBookId;
   bool _isLoading = false;
@@ -44,10 +42,6 @@ class BookProvider extends ChangeNotifier {
       );
 
   PickerMode get pickerMode => _pickerMode;
-
-  bool get hapticsEnabled => _hapticsEnabled;
-
-  bool get soundEnabled => _soundEnabled;
 
   double get animationSpeed => _animationSpeed;
 
@@ -202,18 +196,6 @@ class BookProvider extends ChangeNotifier {
   void setPickerMode(PickerMode mode) {
     if (_pickerMode == mode) return;
     _pickerMode = mode;
-    notifyListeners();
-  }
-
-  void setHapticsEnabled(bool enabled) {
-    if (_hapticsEnabled == enabled) return;
-    _hapticsEnabled = enabled;
-    notifyListeners();
-  }
-
-  void setSoundEnabled(bool enabled) {
-    if (_soundEnabled == enabled) return;
-    _soundEnabled = enabled;
     notifyListeners();
   }
 

@@ -11,8 +11,6 @@ class PickerStage extends StatelessWidget {
     required this.mode,
     required this.winner,
     required this.candidateBooks,
-    this.hapticsEnabled = true,
-    this.soundEnabled = true,
     this.animationSpeed = 1.0,
     this.onCompleted,
   });
@@ -20,8 +18,6 @@ class PickerStage extends StatelessWidget {
   final PickerMode mode;
   final Book winner;
   final List<Book> candidateBooks;
-  final bool hapticsEnabled;
-  final bool soundEnabled;
   final double animationSpeed;
   final VoidCallback? onCompleted;
 
@@ -32,8 +28,6 @@ class PickerStage extends StatelessWidget {
         return BookFlipPickerStage(
           winner: winner,
           candidateBooks: candidateBooks,
-          hapticsEnabled: hapticsEnabled,
-          soundEnabled: soundEnabled,
           animationSpeed: animationSpeed,
           onCompleted: onCompleted,
         );

@@ -236,8 +236,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                   mode: provider.pickerMode,
                                   winner: _lastWinner!,
                                   candidateBooks: _lastCandidates,
-                                  hapticsEnabled: provider.hapticsEnabled,
-                                  soundEnabled: provider.soundEnabled,
                                   animationSpeed: provider.animationSpeed,
                                   onCompleted: () =>
                                       _onPickerCompleted(pickerSequence),

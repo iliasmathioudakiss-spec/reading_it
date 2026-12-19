@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../models/book.dart';
 
@@ -23,16 +21,12 @@ class BookFlipPickerStage extends StatefulWidget {
     super.key,
     required this.winner,
     required this.candidateBooks,
-    this.hapticsEnabled = true,
-    this.soundEnabled = true,
     this.animationSpeed = 1.0,
     this.onCompleted,
   });
 
   final Book winner;
   final List<Book> candidateBooks;
-  final bool hapticsEnabled;
-  final bool soundEnabled;
   final double animationSpeed;
   final VoidCallback? onCompleted;
 
@@ -54,7 +48,6 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
   List<ui.Image> _sheetBackImages = const [];
 
   bool _imagesReady = false;
-  int _lastStartedSheet = -1;
 
   static const int _smallPoolThreshold = 15;
   static const int _targetFlipCount = 8;
@@ -77,12 +70,8 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
       ),
     );
 
-    _controller.addListener(_onTick);
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) {
-        if (widget.hapticsEnabled) {
-          HapticFeedback.mediumImpact();
-        }
         widget.onCompleted?.call();
       }
     });
@@ -215,21 +204,6 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
   ui.Image _trackImage(ui.Image image) {
     _ownedImages.add(image);
     return image;
-  }
-
-  void _onTick() {
-    final t = _controller.value;
-    for (int i = 0; i < _schedules.length; i++) {
-      if (t >= _schedules[i].start && i > _lastStartedSheet) {
-        _lastStartedSheet = i;
-        if (widget.hapticsEnabled) {
-          HapticFeedback.selectionClick();
-        }
-        if (widget.soundEnabled) {
-          unawaited(SystemSound.play(SystemSoundType.click));
-        }
-      }
-    }
   }
 
   @override
