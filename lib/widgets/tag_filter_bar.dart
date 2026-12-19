@@ -36,7 +36,9 @@ class TagFilterBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          for (final tag in BookTag.values) ...[
+          for (final tag in BookTag.values.where(
+            (tag) => bookCountForTag(tag) >= 2,
+          )) ...[
             FilterChip(
               label: Text('${tag.label} (${bookCountForTag(tag)})'),
               selected: selectedTags.contains(tag),
