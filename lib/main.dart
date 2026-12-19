@@ -20,7 +20,7 @@ class ReadingItApp extends StatelessWidget {
         repository: LocalBookRepository(),
       )..loadBooks(),
       child: MaterialApp(
-        title: 'Reading It',
+        title: 'Read It',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,

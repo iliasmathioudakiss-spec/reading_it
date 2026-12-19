@@ -24,7 +24,7 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reading It'),
+        title: const Text('Read It'),
         actions: [
           IconButton(
             tooltip: 'Settings',

@@ -959,7 +959,7 @@ class _BookPageImageRenderer {
       _drawCenteredText(
         canvas: canvas,
         pageWidth: width,
-        text: 'Reading It',
+        text: 'Read It',
         centerY: height * 0.49,
         maxWidth: width * 0.72,
         style: const TextStyle(
