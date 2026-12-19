@@ -26,6 +26,9 @@ class BookProvider extends ChangeNotifier {
   final Set<BookTag> _selectedFilterTags = {};
   PickerMode _pickerMode = PickerMode.bookFlip;
   bool _hapticsEnabled = true;
+  bool _soundEnabled = true;
+  double _animationSpeed = 1.0;
+  String? _lastPickedBookId;
   bool _isLoading = false;
 
   // --- Getters ---
@@ -44,7 +47,18 @@ class BookProvider extends ChangeNotifier {
 
   bool get hapticsEnabled => _hapticsEnabled;
 
+  bool get soundEnabled => _soundEnabled;
+
+  double get animationSpeed => _animationSpeed;
+
+  int countBooksWithTag(BookTag tag) =>
+      _books.where((book) => book.tags.contains(tag)).length;
+
   bool get isLoading => _isLoading;
+
+  bool get canUndoLastPick => _books.any(
+        (book) => book.id == _lastPickedBookId && book.isPickedOrRead,
+      );
 
   // --- Initialization ---
 
@@ -113,6 +127,7 @@ class BookProvider extends ChangeNotifier {
 
   /// Επαναφέρει όλα τα βιβλία σε κατάσταση "αδιάβαστα/διαθέσιμα".
   Future<void> resetAllReadStatus() async {
+    _lastPickedBookId = null;
     _books = [
       for (final book in _books) book.copyWith(isPickedOrRead: false),
     ];
@@ -147,6 +162,7 @@ class BookProvider extends ChangeNotifier {
       filterTags: _selectedFilterTags,
     );
     if (picked == null) return null;
+    _lastPickedBookId = picked.id;
 
     _books = [
       for (final book in _books)
@@ -156,6 +172,27 @@ class BookProvider extends ChangeNotifier {
     await _repository.saveBooks(_books);
 
     return picked.copyWith(isPickedOrRead: true);
+  }
+
+  /// Αναιρεί την τελευταία τυχαία επιλογή, αν το βιβλίο παραμένει στη συλλογή.
+  Future<bool> undoLastPick() async {
+    final id = _lastPickedBookId;
+    if (id == null) return false;
+
+    final index = _books.indexWhere((book) => book.id == id);
+    if (index == -1 || !_books[index].isPickedOrRead) {
+      _lastPickedBookId = null;
+      return false;
+    }
+
+    _books = [
+      for (final book in _books)
+        if (book.id == id) book.copyWith(isPickedOrRead: false) else book,
+    ];
+    _lastPickedBookId = null;
+    notifyListeners();
+    await _repository.saveBooks(_books);
+    return true;
   }
 
   // --- Settings ---
@@ -169,6 +206,18 @@ class BookProvider extends ChangeNotifier {
   void setHapticsEnabled(bool enabled) {
     if (_hapticsEnabled == enabled) return;
     _hapticsEnabled = enabled;
+    notifyListeners();
+  }
+
+  void setSoundEnabled(bool enabled) {
+    if (_soundEnabled == enabled) return;
+    _soundEnabled = enabled;
+    notifyListeners();
+  }
+
+  void setAnimationSpeed(double speed) {
+    if (_animationSpeed == speed) return;
+    _animationSpeed = speed;
     notifyListeners();
   }
 }

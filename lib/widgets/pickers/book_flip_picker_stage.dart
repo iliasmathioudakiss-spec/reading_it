@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -23,12 +24,16 @@ class BookFlipPickerStage extends StatefulWidget {
     required this.winner,
     required this.candidateBooks,
     this.hapticsEnabled = true,
+    this.soundEnabled = true,
+    this.animationSpeed = 1.0,
     this.onCompleted,
   });
 
   final Book winner;
   final List<Book> candidateBooks;
   final bool hapticsEnabled;
+  final bool soundEnabled;
+  final double animationSpeed;
   final VoidCallback? onCompleted;
 
   @override
@@ -64,7 +69,10 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
     final isSingleBook = _flipSequence.length <= 1;
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: isSingleBook ? 1050 : 2800),
+      duration: Duration(
+        milliseconds:
+            ((isSingleBook ? 1050 : 2800) / widget.animationSpeed).round(),
+      ),
     );
 
     _controller.addListener(_onTick);
@@ -198,13 +206,16 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
   }
 
   void _onTick() {
-    if (!widget.hapticsEnabled) return;
-
     final t = _controller.value;
     for (int i = 0; i < _schedules.length; i++) {
       if (t >= _schedules[i].start && i > _lastStartedSheet) {
         _lastStartedSheet = i;
-        HapticFeedback.selectionClick();
+        if (widget.hapticsEnabled) {
+          HapticFeedback.selectionClick();
+        }
+        if (widget.soundEnabled) {
+          unawaited(SystemSound.play(SystemSoundType.click));
+        }
       }
     }
   }

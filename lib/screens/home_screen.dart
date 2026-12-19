@@ -35,6 +35,15 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  Future<void> _undoPick(BookProvider provider) async {
+    final undone = await provider.undoLastPick();
+    if (!undone || !mounted) return;
+    setState(() {
+      _lastWinner = null;
+      _lastCandidates = const [];
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<BookProvider>();
@@ -64,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
           selectedTags: provider.selectedFilterTags,
           onToggleTag: provider.toggleFilterTag,
           onClear: provider.clearFilters,
+          bookCountForTag: provider.countBooksWithTag,
         ),
         Expanded(
           child: Center(
@@ -87,6 +97,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       winner: _lastWinner!,
                       candidateBooks: _lastCandidates,
                       hapticsEnabled: provider.hapticsEnabled,
+                      soundEnabled: provider.soundEnabled,
+                      animationSpeed: provider.animationSpeed,
                     ),
                     const SizedBox(height: 28),
                   ],
@@ -105,6 +117,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Text(buttonLabel),
                   ),
+                  if (_lastWinner != null && provider.canUndoLastPick) ...[
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () => _undoPick(provider),
+                      icon: const Icon(Icons.undo),
+                      label: const Text('Undo last pick'),
+                    ),
+                  ],
                 ],
               ),
             ),

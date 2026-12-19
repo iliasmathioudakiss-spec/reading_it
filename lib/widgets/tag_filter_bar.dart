@@ -12,11 +12,13 @@ class TagFilterBar extends StatelessWidget {
     required this.selectedTags,
     required this.onToggleTag,
     required this.onClear,
+    required this.bookCountForTag,
   });
 
   final Set<BookTag> selectedTags;
   final ValueChanged<BookTag> onToggleTag;
   final VoidCallback onClear;
+  final int Function(BookTag tag) bookCountForTag;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,7 @@ class TagFilterBar extends StatelessWidget {
           ],
           for (final tag in BookTag.values) ...[
             FilterChip(
-              label: Text(tag.label),
+              label: Text('${tag.label} (${bookCountForTag(tag)})'),
               selected: selectedTags.contains(tag),
               onSelected: (_) => onToggleTag(tag),
               visualDensity: VisualDensity.compact,

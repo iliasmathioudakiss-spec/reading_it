@@ -54,10 +54,32 @@ class SettingsScreen extends StatelessWidget {
         children: [
           const _SectionHeader('Feedback'),
           SwitchListTile(
-            title: const Text('Haptics & Sound'),
-            subtitle: const Text('Vibrate when a book is revealed'),
+            title: const Text('Haptics'),
+            subtitle: const Text('Vibrate as pages turn'),
             value: provider.hapticsEnabled,
             onChanged: provider.setHapticsEnabled,
+          ),
+          SwitchListTile(
+            title: const Text('Page sound'),
+            subtitle: const Text('Play a click as each page turns'),
+            value: provider.soundEnabled,
+            onChanged: provider.setSoundEnabled,
+          ),
+          const Divider(),
+          const _SectionHeader('Animation'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: SegmentedButton<double>(
+              segments: const [
+                ButtonSegment(value: 0.75, label: Text('Slow')),
+                ButtonSegment(value: 1.0, label: Text('Normal')),
+                ButtonSegment(value: 1.35, label: Text('Fast')),
+              ],
+              selected: {provider.animationSpeed},
+              onSelectionChanged: (selection) {
+                provider.setAnimationSpeed(selection.first);
+              },
+            ),
           ),
           const Divider(),
           const _SectionHeader('Collection'),
