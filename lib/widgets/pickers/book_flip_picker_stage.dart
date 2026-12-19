@@ -64,7 +64,7 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
     final isSingleBook = _flipSequence.length <= 1;
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: isSingleBook ? 1050 : 3400),
+      duration: Duration(milliseconds: isSingleBook ? 1050 : 2800),
     );
 
     _controller.addListener(_onTick);
@@ -100,9 +100,9 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
     return pool.take(min(_targetFlipCount, pool.length)).toList();
   }
 
-  /// Δημιουργεί χρονοδιάγραμμα με σταδιακή επιβράδυνση:
-  /// οι πρώτες σελίδες επικαλύπτονται στον αέρα, ενώ η τελευταία γυρίζει
-  /// μόνη της πιο αργά για ομαλή αποκάλυψη.
+  /// Οι πρώτες σελίδες ξεκινούν με μικρά διαστήματα και γυρίζουν γρήγορα.
+  /// Στη συνέχεια μεγαλώνουν τόσο τα διαστήματα όσο και ο χρόνος γυρίσματος,
+  /// ώστε ο ρυθμός να επιβραδύνει σαν τροχός που καταλήγει σε μία επιλογή.
   List<_SheetSchedule> _buildSchedules(int count) {
     if (count <= 1) {
       return const [_SheetSchedule(start: 0.05, duration: 0.90)];
@@ -110,8 +110,8 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
 
     return List.generate(count, (i) {
       final frac = i / (count - 1);
-      final start = 0.02 + 0.68 * pow(frac, 1.65).toDouble();
-      final duration = 0.24 + 0.06 * frac;
+      final start = 0.015 + 0.65 * pow(frac, 1.8).toDouble();
+      final duration = 0.09 + 0.22 * frac;
       return _SheetSchedule(start: start, duration: duration);
     });
   }
