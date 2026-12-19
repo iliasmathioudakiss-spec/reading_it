@@ -42,3 +42,22 @@ lib/
 
 ### Επόμενο Βήμα
 - **Βήμα 2:** Υλοποίηση του Data Layer (`BookTag` enum και `Book` model με υποστήριξη JSON serialization για ασφαλή αποθήκευση και μελλοντική επέκταση).
+
+---
+
+## Βήμα 2: Μοντέλα Δεδομένων (`BookTag` & `Book`)
+
+Δημιουργήσαμε τα βασικά μοντέλα στον φάκελο `lib/models/`:
+
+1. **`lib/models/book_tag.dart` (`BookTag` enum):**
+   - Ορίζει μια κλειδωμένη λίστα από κατηγορίες και vibes (π.χ. `fantasy`, `sciFi`, `cozy`, `pageTurner`, κ.λπ.) ώστε να μην υπάρχει ελεύθερο κείμενο και να αποφεύγονται διπλότυπα/ορθογραφικά.
+   - Κάθε τιμή έχει ένα `label` για εμφάνιση στο UI.
+   - Περιλαμβάνει `toJson()` και ασφαλές `fromJson(String)` (επιστρέφει `null` αν κάποιο tag δεν αναγνωρίζεται, ώστε να μην κρασάρει η εφαρμογή σε μελλοντικές αλλαγές).
+
+2. **`lib/models/book.dart` (`Book` class):**
+   - Immutable κλάση με τα πεδία: `id`, `title`, `author` (προαιρετικό), `tags` (`List<BookTag>`), και `isPickedOrRead` (`bool`, default `false`).
+   - Περιλαμβάνει μέθοδο `copyWith(...)` για καθαρές ενημερώσεις χωρίς μετάλλαξη (mutation) του αντικειμένου.
+   - Περιλαμβάνει `toJson()` και `Book.fromJson(...)` για ασφαλή αποθήκευση και εύκολη επέκταση με νέα πεδία στο μέλλον.
+
+### Επόμενο Βήμα
+- **Βήμα 3:** Υλοποίηση του `BookRepository` interface και του `LocalBookRepository` (με `SharedPreferences` και `schemaVersion`), καθώς και του `BookPickerService` (uniform random επιλογή).
