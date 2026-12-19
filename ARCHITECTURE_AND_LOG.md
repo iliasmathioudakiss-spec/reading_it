@@ -61,3 +61,24 @@ lib/
 
 ### Επόμενο Βήμα
 - **Βήμα 3:** Υλοποίηση του `BookRepository` interface και του `LocalBookRepository` (με `SharedPreferences` και `schemaVersion`), καθώς και του `BookPickerService` (uniform random επιλογή).
+
+---
+
+## Βήμα 3: Repository & Picker Service (Data Persistence & Business Logic)
+
+Ολοκληρώσαμε το Data & Business Logic layer (χωρίς καμία εξάρτηση από UI):
+
+1. **`lib/repositories/book_repository.dart` (`BookRepository`):**
+   - Abstract interface με δύο μεθόδους: `loadBooks()` και `saveBooks(List<Book>)`.
+   - Επιτρέπει να αλλάξουμε στο μέλλον το local storage (π.χ. σε `SQLite` ή `Hive`) χωρίς να πειράξουμε το State Management ή τις οθόνες.
+
+2. **`lib/repositories/local_book_repository.dart` (`LocalBookRepository`):**
+   - Υλοποιεί το `BookRepository` χρησιμοποιώντας `SharedPreferences`.
+   - Αποθηκεύει ένα JSON object με `schemaVersion: 1` και `books: [...]`, ώστε να υποστηρίζονται μελλοντικά data migrations με ασφάλεια.
+
+3. **`lib/services/book_picker_service.dart` (`BookPickerService`):**
+   - `getEligibleBooks(...)`: Φιλτράρει τα βιβλία κρατώντας μόνο όσα έχουν `isPickedOrRead == false` και (αν έχουν επιλεγεί `filterTags`) περιέχουν τουλάχιστον ένα από τα ζητούμενα tags.
+   - `pickRandomBook(...)`: Κάνει αυστηρά **uniform random** επιλογή (`Random.nextInt(eligible.length)`) πάνω στα επιλέξιμα βιβλία, εξασφαλίζοντας ίσες πιθανότητες για όλα.
+
+### Επόμενο Βήμα (όταν συνεχίσουμε)
+- **Βήμα 4:** Δημιουργία του `PickerMode` enum και του `BookProvider` (`ChangeNotifier`) στο `lib/state/`, που θα συνδέει το UI με το `BookRepository` και το `BookPickerService`.
