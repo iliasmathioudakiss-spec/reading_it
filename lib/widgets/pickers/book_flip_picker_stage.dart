@@ -56,7 +56,9 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
   bool _imagesReady = false;
   int _lastStartedSheet = -1;
 
+  static const int _smallPoolThreshold = 15;
   static const int _targetFlipCount = 8;
+  static const int _smallPoolFlipCount = 14;
   static const double _pageImgW = 420;
   static const double _pageImgH = 540;
 
@@ -66,12 +68,12 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
     _flipSequence = _buildFlipSequence();
     _schedules = _buildSchedules(_flipSequence.length);
 
-    final isSingleBook = _flipSequence.length <= 1;
+    final isSmallPool = widget.candidateBooks.length < _smallPoolThreshold;
     _controller = AnimationController(
       vsync: this,
       duration: Duration(
-        milliseconds:
-            ((isSingleBook ? 1050 : 2800) / widget.animationSpeed).round(),
+        milliseconds: ((isSmallPool ? 4200 : 2800) / widget.animationSpeed)
+            .round(),
       ),
     );
 
@@ -92,20 +94,28 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
   /// Φτιάχνει την ακολουθία των βιβλίων που θα εμφανιστούν στις σελίδες
   /// καθώς γυρίζουν από δεξιά προς αριστερά.
   List<Book> _buildFlipSequence() {
-    if (widget.candidateBooks.length <= 1) {
-      return [widget.winner];
-    }
-
-    // Keep the selected book hidden until the final spread. Each other
-    // candidate appears at most once, avoiding repeated titles when the
-    // collection is small.
+    // Keep the selected book hidden until the final spread when alternatives
+    // exist. Small pools cycle through candidates without adjacent duplicates;
+    // if there is only one book, its title fills the repeated pages.
     final pool = widget.candidateBooks
         .where((book) => book.id != widget.winner.id)
         .toList()
       ..shuffle();
-    if (pool.isEmpty) return [widget.winner];
+    if (pool.isEmpty) pool.add(widget.winner);
 
-    return pool.take(min(_targetFlipCount, pool.length)).toList();
+    final isSmallPool = widget.candidateBooks.length < _smallPoolThreshold;
+    final targetCount = isSmallPool ? _smallPoolFlipCount : _targetFlipCount;
+    final random = Random();
+    final sequence = <Book>[];
+
+    while (sequence.length < targetCount) {
+      final previousId = sequence.isEmpty ? null : sequence.last.id;
+      final nextPool = pool.where((book) => book.id != previousId).toList();
+      final choices = nextPool.isEmpty ? pool : nextPool;
+      sequence.add(choices[random.nextInt(choices.length)]);
+    }
+
+    return sequence;
   }
 
   /// Οι πρώτες σελίδες ξεκινούν με μικρά διαστήματα και γυρίζουν γρήγορα.
@@ -156,7 +166,7 @@ class _BookFlipPickerStageState extends State<BookFlipPickerStage>
 
     for (int i = 0; i < _flipSequence.length; i++) {
       final book = _flipSequence[i];
-      if (isSingle) {
+      if (isSingle && i == 0) {
         fronts.add(
           _trackImage(
             _BookPageImageRenderer.renderCoverIntro(
