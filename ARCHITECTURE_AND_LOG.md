@@ -145,3 +145,13 @@ lib/
 
 6. **`lib/screens/main_shell.dart` & `lib/main.dart`:**
    - `AppBar` με κουμπί Settings, `NavigationBar` (Home / Collection) και `ChangeNotifierProvider` για το `BookProvider`.
+
+---
+
+## Βήμα 7: Ενημέρωση Χρωματικής Παλέτας (Theme & Color Palette)
+
+Ανανεώσαμε το `ThemeData` στο `lib/main.dart` ώστε η εφαρμογή να ακολουθεί τη ζεστή, minimal χρωματική παλέτα:
+- **Background (`scaffoldBackgroundColor` / `surface`):** Ζεστό κρεμ (`#FAF4E8`).
+- **Primary (`#61162B`):** Βαθύ μπορντό για το κεντρικό κουμπί `"Find out"`, τους τίτλους και το AppBar.
+- **Secondary / Navigation Selected (`#C85A32`):** Ζεστό τερακότα για το ενεργό tab στο `NavigationBar` (με indicator `#EFE0D4` και background `#F4ECE0`).
+- **Chips & Cards:** Απαλό περίγραμμα (`#D4B59E`) και ζεστό χρυσό/μπεζ (`#F2D8B3`) για επιλεγμένα φίλτρα.
